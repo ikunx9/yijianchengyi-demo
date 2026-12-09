@@ -1,6 +1,6 @@
 # 整套演示：批量建页与图片式 PPTX 导出（角色 D）
 
-状态：已实现，待 C/E/F 联调；作者：许铷恩。依赖角色 F 的 `docs/PLAN.md` 确认快照。
+状态：PR #13 已合入；作者：许铷恩。批量建页/PPTX后端已有实现，依赖角色 F 的 `docs/PLAN.md` 确认快照。`ba39d13` 定向测试仍有1项空正文fixture冲突；真实模型与网页联调待验收，详见 [当前核验](acceptance/status-20261209-ba39d13/README.md)。
 项目结构、逐页生成、重试、过期保护和 PDF 沿用 [多页项目](MULTIPAGE.md)；本文件只写新增部分。
 
 ## 接口
@@ -47,7 +47,7 @@
 
 ## 依赖
 
-新增 `python-pptx==1.0.2`（含 `lxml`、`XlsxWriter`）。拉取本分支后在 `backend` 运行 `uv lock` 更新锁文件，部署镜像需重新构建。
+`python-pptx==1.0.2`、`lxml==6.2.1`、`XlsxWriter==3.3.5` 已进入锁文件。在 `backend` 运行 `uv sync --frozen` 安装已提交的版本；部署须重新构建镜像，不需要为安装而重新生成锁文件。
 
 ## 验证
 

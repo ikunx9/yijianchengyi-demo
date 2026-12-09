@@ -1,0 +1,35 @@
+{
+  "businessBaselineCommit": "ba39d13c989d9720d3edcd178699de7e7400dee5",
+  "scope": "Documentation, public task status, source provenance and export digests only; no business implementation or CI changes",
+  "checks": [
+    {
+      "name": "business-and-contract-scope",
+      "passed": true,
+      "note": "All base tracked files outside explicit public documentation/digest scope unchanged; fourPR17 blobs verified."
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "scripts/check_contracts.py",
+        "--strict"
+      ],
+      "exitCode": 0,
+      "output": "Structural checks passed: 16 operations, 16 template(s), 2 examples, 76 local links.\nFull JSON Schema, sample data and OpenAPI validation passed."
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "scripts/check_snapshot.py"
+      ],
+      "exitCode": 0,
+      "note": "Executed successfully after generating final digests; exact output retained locally. PUBLICATION.json omits its own digest."
+    },
+    {
+      "name": "supplemental-binary-digests",
+      "passed": true,
+      "note": "PNG/PDF/ZIP exact-byte checks run after final manifest generation; existing checker covers UTF8 text and fonts."
+    }
+  ]
+}
