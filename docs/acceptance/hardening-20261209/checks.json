@@ -1,0 +1,55 @@
+{
+  "basisCommit": "44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc",
+  "backend": {
+    "scope": "Complete backend/tests suite, default Mock, not a real model test",
+    "baseCommit": "44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc",
+    "exitCode": 0,
+    "tests": 475,
+    "passed": 475,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 244.4,
+    "failedCases": [],
+    "environment": "Windows CPython3.12 existing locked environment plus isolated3PPTX wheels; process PYTHONPATH; no new frozen-install claim"
+  },
+  "frontend": [
+    {
+      "name": "frontend-unit",
+      "exitCode": 0,
+      "seconds": 3.05
+    },
+    {
+      "name": "frontend-lint",
+      "exitCode": 0,
+      "seconds": 1.931
+    },
+    {
+      "name": "frontend-build",
+      "exitCode": 0,
+      "seconds": 4.41
+    }
+  ],
+  "frontendTestsPassed": 75,
+  "ruffExitCode": 0,
+  "backendFileBefore": {
+    "passed": 4,
+    "failed": 1
+  },
+  "backendFileAfter": {
+    "passed": 6,
+    "failed": 0
+  },
+  "downloadApiBefore": {
+    "passed": 20,
+    "failed": 4
+  },
+  "downloadApiAfterWithClient": {
+    "passed": 34,
+    "failed": 0
+  },
+  "limitations": [
+    "Mock or fake transports only; not a real model or public deployment test",
+    "Browser E2E not rerun in this small patch",
+    "Existing Python3.12 locked environment plus isolated3PPTX wheels; not a fresh frozen installation"
+  ]
+}

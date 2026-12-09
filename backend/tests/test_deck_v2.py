@@ -6,6 +6,7 @@ so PPTX slide order can be checked without Chromium.
 
 import hashlib
 import io
+import json
 import time
 from uuid import uuid4
 
@@ -53,19 +54,40 @@ def ok(response, status=200):
     return response.json()
 
 
-def confirmed_plan(client, outline=OUTLINE, page_count=6):
+def generated_plan(client, outline=OUTLINE, page_count=6):
     plan = ok(client.post("/api/v2/plans", json={
         "rawText": RAW, "scenario": "article_image", "style": "fresh", "pageCount": page_count,
     }), 201)
     if outline is not None:
         plan = ok(client.patch(f"/api/v2/plans/{plan['id']}",
                                json={"expectedRevision": plan["revision"], "outline": outline}))
-    plan = ok(client.post(f"/api/v2/plans/{plan['id']}/generate", json={"expectedRevision": plan["revision"]}))
+    return ok(client.post(f"/api/v2/plans/{plan['id']}/generate", json={"expectedRevision": plan["revision"]}))
+
+
+def confirmed_plan(client, outline=OUTLINE, page_count=6):
+    plan = generated_plan(client, outline, page_count)
     assert plan["status"] == "needs_confirmation", plan
     return ok(client.post(f"/api/v2/plans/{plan['id']}/confirm", json={
         "expectedRevision": plan["revision"],
         "confirmedFactIds": [fact["id"] for fact in plan["plan"]["facts"]],
     }))
+
+
+@pytest.fixture
+def legacy_confirmed_plan_with_empty_content(client):
+    """Inject a legacy invalid snapshot only into this test's tmp_path database."""
+    plan = confirmed_plan(client)
+    with client.app.state.studio.db.transaction() as connection:
+        row = connection.execute(
+            "SELECT confirmed_snapshot_json FROM plans WHERE id=?", (plan["id"],)
+        ).fetchone()
+        snapshot = json.loads(row["confirmed_snapshot_json"])
+        snapshot["pages"][2]["body"] = ""
+        connection.execute(
+            "UPDATE plans SET confirmed_snapshot_json=? WHERE id=?",
+            (json.dumps(snapshot, ensure_ascii=False), plan["id"]),
+        )
+    return plan
 
 
 def from_plan(client, plan, revision=None):
@@ -128,11 +150,42 @@ def test_from_plan_requires_current_confirmation_and_owner(client):
 def test_empty_content_page_is_rejected_without_creating_anything(client):
     outline = [dict(page) for page in OUTLINE]
     outline[2]["body"] = ""
-    response = from_plan(client, confirmed_plan(client, outline))
+    plan = generated_plan(client, outline)
+    assert plan["status"] == "needs_input"
+    assert plan["missing"] == ["body"]
+    assert any(question["field"] == "body" for question in plan["questions"])
+    assert plan["plan"]["pages"][2]["body"] == ""
+    assert plan["confirmedRevision"] is None
+
+    confirm = client.post(f"/api/v2/plans/{plan['id']}/confirm", json={
+        "expectedRevision": plan["revision"],
+        "confirmedFactIds": [fact["id"] for fact in plan["plan"]["facts"]],
+    })
+    assert confirm.status_code == 409 and confirm.json()["error"]["code"] == "PLAN_NOT_READY"
+    snapshot = client.get(f"/api/v2/plans/{plan['id']}/snapshot")
+    assert snapshot.status_code == 409 and snapshot.json()["error"]["code"] == "CONFIRMATION_STALE"
+    response = from_plan(client, plan)
+    assert response.status_code == 409 and response.json()["error"]["code"] == "CONFIRMATION_STALE"
+    assert ok(client.get("/api/v2/projects"))["items"] == []
+    assert ok(client.get("/api/v2/tasks"))["items"] == []
+
+
+def test_from_plan_rejects_empty_content_in_legacy_confirmed_snapshot(
+    client, legacy_confirmed_plan_with_empty_content,
+):
+    plan = legacy_confirmed_plan_with_empty_content
+    snapshot = ok(client.get(f"/api/v2/plans/{plan['id']}/snapshot"))
+    assert snapshot["confirmedRevision"] == plan["revision"]
+    assert snapshot["snapshot"]["pages"][2]["body"] == ""
+    response = from_plan(client, plan)
     assert response.status_code == 422 and response.json()["error"]["code"] == "PAGE_CONTENT_INVALID"
     assert response.json()["error"]["details"]["pages"] == [{"index": 2, "kind": "content", "missingFields": ["body"]}]
     assert ok(client.get("/api/v2/projects"))["items"] == []
     assert ok(client.get("/api/v2/tasks"))["items"] == []
+    with client.app.state.studio.db.transaction() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM project_pages").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM project_plan_sources").fetchone()[0] == 0
+        assert connection.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0
 
 
 def test_pptx_is_16_9_full_bleed_and_follows_page_order(client):

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { invalidateSession } from '../src/api/client'
+import { ensureSession, getSessionScope, invalidateSession } from '../src/api/client'
 import { plans, type PlanView } from '../src/api/plans'
 import { projects, type FromPlanResult } from '../src/api/projects'
 
@@ -143,6 +143,71 @@ describe('整套规划 API', () => {
 })
 
 describe('多页 PDF/PPTX 下载', () => {
+  it.each([
+    ['pdf', 'json'], ['pdf', 'html'], ['pptx', 'json'], ['pptx', 'html'],
+  ] as const)('clears the cached session after a %s export returns a %s 401 without retrying the download', async (format, bodyFormat) => {
+    const expired = bodyFormat === 'json'
+      ? response({ error: { code: 'SESSION_REQUIRED', message: '会话已过期', details: { reconnect: true } }, requestId: 'export-expired' }, 401)
+      : new Response('<html>会话已过期</html>', { status: 401 })
+    const session = { expiresAt: '2026-12-16T10:00:00Z' }
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(session), { headers: { 'X-Session-Scope': 'export_scope_A' } }))
+      .mockResolvedValueOnce(expired)
+      .mockResolvedValueOnce(new Response(JSON.stringify(session), { headers: { 'X-Session-Scope': 'export_scope_B' } }))
+    const createObjectURL = vi.fn()
+    const blob = vi.spyOn(expired, 'blob')
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL: vi.fn() })
+    const initialSession = ensureSession()
+    await expect(initialSession).resolves.toEqual(session)
+    expect(getSessionScope()).toBe('export_scope_A')
+    expect(ensureSession()).toBe(initialSession)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await expect(format === 'pdf'
+      ? projects.exportPdf('project/a', 5, '演示')
+      : projects.exportPptx('project/a', 5, '演示')).rejects.toMatchObject(bodyFormat === 'json'
+      ? { status: 401, code: 'SESSION_REQUIRED', message: '会话已过期', details: { reconnect: true }, requestId: 'export-expired' }
+      : { status: 401, code: 'EXPORT_FAILED', message: '导出未能完成，请重试。' })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(blob).not.toHaveBeenCalled()
+    expect(createObjectURL).not.toHaveBeenCalled()
+    expect(click).not.toHaveBeenCalled()
+    expect(getSessionScope()).toBe('')
+
+    const renewedSession = ensureSession()
+    expect(renewedSession).not.toBe(initialSession)
+    await expect(renewedSession).resolves.toEqual(session)
+    expect(getSessionScope()).toBe('export_scope_B')
+    expect(ensureSession()).toBe(renewedSession)
+    expect(fetch.mock.calls.map(call => call[0])).toEqual([
+      '/api/session',
+      `/api/v2/projects/project%2Fa/export?expectedRevision=5${format === 'pptx' ? '&format=pptx' : ''}`,
+      '/api/session',
+    ])
+    expect(fetch.mock.calls[2][1]).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+  })
+
+  it.each(['pdf', 'pptx'] as const)('keeps the cached session after a non-401 %s export failure', async format => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response('{}', { headers: { 'X-Session-Scope': 'export_scope_A' } }))
+      .mockResolvedValueOnce(response({
+        error: { code: 'PREVIEW_STALE', message: '部分页面需要重新生成', details: { taskIds: ['page-2'] } }, requestId: 'export-stale',
+      }, 409))
+    vi.stubGlobal('fetch', fetch)
+    const initialSession = ensureSession()
+    await initialSession
+    await expect(format === 'pdf'
+      ? projects.exportPdf('project-1', 5, '演示')
+      : projects.exportPptx('project-1', 5, '演示')).rejects.toMatchObject({
+      status: 409, code: 'PREVIEW_STALE', message: '部分页面需要重新生成', details: { taskIds: ['page-2'] }, requestId: 'export-stale',
+    })
+    expect(getSessionScope()).toBe('export_scope_A')
+    expect(ensureSession()).toBe(initialSession)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
   it('preserves actionable PPTX export errors and sends the expected project revision', async () => {
     const fetch = vi.fn().mockResolvedValue(response({
       error: { code: 'PREVIEW_STALE', message: '部分页面需要重新生成', details: { taskIds: ['page-2'] } }, requestId: 'pptx-stale',

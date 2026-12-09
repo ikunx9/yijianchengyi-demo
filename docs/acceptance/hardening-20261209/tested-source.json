@@ -1,0 +1,9 @@
+{
+  "basisCommit": "44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc",
+  "normalization": "UTF8 text normalized LF",
+  "files": {
+    "backend/tests/test_deck_v2.py": "9eec6b5f7da46477cbb8f555aca221bc9fa3909c888376fb173d3bf7e9433cf8",
+    "frontend/src/api/projects.ts": "4cd1c307baf0cf200906727ac5f7e69a7b456bd91844d620023e2e603055f7ed",
+    "frontend/tests/plans-api.spec.ts": "d2e0d0b1e4dd3e6b9e8f9b66ba31e95ee14a9921ec42a0ba961ed407cc8a2cb1"
+  }
+}
