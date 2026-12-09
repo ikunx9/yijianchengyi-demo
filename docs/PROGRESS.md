@@ -1,14 +1,14 @@
 # 成员任务与进度公示
 
-更新日期：2026-12-09。核验业务基线：[`ba39d13c989d9720d3edcd178699de7e7400dee5`](https://github.com/zmxcv294/yijianchengyi-demo/commit/ba39d13c989d9720d3edcd178699de7e7400dee5)。
+更新日期：2026-12-09。本次收尾基于 [`44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc`](https://github.com/zmxcv294/yijianchengyi-demo/commit/44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc)，工作分支结果见 [收尾验证](acceptance/hardening-20261209/README.md)。
 
 本表按组长已指定分工列出责任人；依据公开提交和实际测试说明状态，不推断未公开分支或线下工作的完成度，不计算贡献比例、课程分数或GitLab验收点。本次公示由仓库维护整理，不代替成员本人日志或其他成员的独立验收。
 
 ## 本轮检查结果
 
-- PR #13–17均已合入。PR #17已接通真实规划Provider服务，上一轮“real规划接口固定拒绝”的代码缺口已经消除。
-- 本基线定向测试覆盖规划、建页、Provider、社区与项目后端：**64通过、1失败**。失败是空正文提前拦截规则与旧测试helper冲突，仍需修复。
-- 接线测试使用假Provider。本轮没有实际模型HTTP、网页整套向导或最新版公网验收记录。
+- PR #13–19均已合入。真实规划服务与前端向导已有实现。
+- 本次收尾**完整后端475项、前端75项通过**；空正文测试helper冲突已对齐，规划提前拦截和建页防御均保留。另补齐多页下载401时的会话失效处理。
+- 模型测试为Mock或假Provider。本轮未调用实际模型、未重跑浏览器或部署公网；此前向导Mock浏览器结果仍绑定各自源文件摘要。
 - 本次维护补齐`/wizard`前端，已与真实Mock后端完成浏览器六页流程、刷新恢复和PPTX/PDF下载。真实模型和公网仍待验，见[向导说明](WIZARD.md)。本轮AI实现不记作原指定成员的个人完成量。
 
 本轮命令与输出见 [检查证据](acceptance/status-20261209-ba39d13/README.md)，历史测试见 [VALIDATION.md](VALIDATION.md)。
@@ -20,10 +20,10 @@
 | 王栋梁（A） | 部署与集成 | 已有公网演示；本轮HTTPS健康检查返回200/mock。GitHub代码与现网提交未建立本次对应关系 | 新基线部署、恢复和完整联调待验收 | 使用独立端口/数据卷验证候选；联调真实HTTP与浏览器；核验旧账号作品、备份恢复和回退；发布记录完整SHA和镜像ID |
 | 丁梓初（B） | 高级编辑体验 | [PR #9](https://github.com/zmxcv294/yijianchengyi-demo/pull/9)撤销串改与有图区域坐标修复已合入；本轮未新增编辑器BUG结论 | 已有修复，整套生成页面进入编辑后的回归待做 | 与E交接入口；验证文字/样式撤销、图片切换、保存刷新、确认失效、重渲染及导出 |
 | 刘子熙（C） | 文字模型及规划Provider | [PR #11](https://github.com/zmxcv294/yijianchengyi-demo/pull/11)、[PR #16](https://github.com/zmxcv294/yijianchengyi-demo/pull/16)已合入，有各自版本的历史真实调用记录 | 适配实现已有；当前版本实际模型HTTP及单页missing复验待做 | 配合F/A验证完整、缺失和冲突输入；诊断此前单页缺失信息失败，保留实际字段、追问、错误及耗时，禁止放宽断言凑通过 |
-| 许铷恩（D） | 批量建页与图片式PPTX | [PR #13](https://github.com/zmxcv294/yijianchengyi-demo/pull/13)已合入；3f9673a的Mock六页HTTP链路通过，当前相关测试仍有空正文helper冲突 | 核心后端已有，1项测试需与F对齐，完整联调待验收 | 保留规划和建页双层防御；回归幂等、逐页重试、页序和过期阻断；用PowerPoint/WPS检查输出 |
+| 许铷恩（D） | 批量建页与图片式PPTX | [PR #13](https://github.com/zmxcv294/yijianchengyi-demo/pull/13)已合入，Mock六页流程已有证据；本次仓库维护对齐空正文测试并验证两层防御，不计为该成员个人完成量 | 核心后端及相关测试通过，实际模型及人工文件检查待验 | 持续回归幂等、逐页重试、页序和过期阻断；用PowerPoint/WPS检查输出 |
 | 邹涵玉（E，原指定负责人） | 整套创作向导 | 组长安排本次AI协作补齐前端向导；本机真实Mock后端浏览器流程通过，不归为该成员本人完成量 | 本次实现待交叉审阅；实际模型、编辑深度回归与公网待验 | 按[向导说明](WIZARD.md)交叉复验、与C/F/A完成真实联调，并核对后续交接 |
-| 牟弈宇（F） | 规划服务与事实确认 | [PR #12](https://github.com/zmxcv294/yijianchengyi-demo/pull/12)、[PR #14](https://github.com/zmxcv294/yijianchengyi-demo/pull/14)、[PR #17](https://github.com/zmxcv294/yijianchengyi-demo/pull/17)已合入；事务外await Provider、revision复查和analysisMode保存已有实现，假Provider定向测试通过 | 真实服务接线已有；实际模型HTTP与失败恢复待验收 | 配合C/E/A复验完整/缺失资料、生成期间修改、超时及原稿保留；与D对齐空正文测试，不回退提前拦截 |
-| 徐佳涛（G） | 首页、模板社区与交付清单 | [PR #8](https://github.com/zmxcv294/yijianchengyi-demo/pull/8)社区修复已合入；本轮社区后端测试纳入复跑。公示与清单属于维护方向，本次由仓库维护整理，不记作其个人完成量 | 社区已有交付；新向导首页入口、网页回归及甲方范围确认待完成 | 等E提供稳定路由后接首页；区分单页模板和演示主题；检查预览/复制/权限/刷新，复核当前发布清单与实际能力 |
+| 牟弈宇（F） | 规划服务与事实确认 | [PR #12](https://github.com/zmxcv294/yijianchengyi-demo/pull/12)、[PR #14](https://github.com/zmxcv294/yijianchengyi-demo/pull/14)、[PR #17](https://github.com/zmxcv294/yijianchengyi-demo/pull/17)已合入；事务外await Provider、revision复查和analysisMode保存已有实现 | 真实服务接线已有；实际模型HTTP与失败恢复待验收 | 配合C/E/A复验完整/缺失资料、生成期间修改、超时及原稿保留，保持空正文双层防御回归 |
+| 徐佳涛（G） | 首页、模板社区与交付清单 | [PR #8](https://github.com/zmxcv294/yijianchengyi-demo/pull/8)社区修复已合入；社区后端纳入本次完整回归。公示、清单与新向导入口由仓库维护补齐，不记作其个人完成量 | 社区与入口已有交付；社区网页回归及甲方范围确认待完成 | 交叉检查入口、预览/复制/权限/刷新，复核发布清单与实际能力 |
 
 ## 接口与交接边界
 
@@ -34,4 +34,4 @@
 
 ## 当前发布门槛
 
-前端向导已具备本机Mock浏览器证据；仍需处理已知后端测试冲突，再对固定完整SHA执行实际模型HTTP、服务器及独立成员验证。候选使用独立数据；正式切换前验证备份恢复、旧数据兼容与回退。源码合入、测试通过、独立验收和公网运行是不同状态，均需相应证据。
+前端向导已有本机Mock浏览器证据，已知后端测试冲突已在本次收尾修补；仍需对固定完整SHA执行实际模型HTTP、服务器及独立成员验证。候选使用独立数据；正式切换前验证备份恢复、旧数据兼容与回退。源码合入、测试通过、独立验收和公网运行是不同状态，均需相应证据。

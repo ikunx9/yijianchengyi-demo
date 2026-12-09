@@ -2,7 +2,7 @@
 
 把活动文字、模板和图片整理成海报或公众号配图。前端使用 Vue 3、TypeScript 和 Vite，后端使用 FastAPI、SQLite、Pillow 与 Chromium 排版。
 
-本仓库由独立源码快照持续开发，保留来源署名。最近核验的业务基线为 [`ba39d13`](https://github.com/zmxcv294/yijianchengyi-demo/commit/ba39d13c989d9720d3edcd178699de7e7400dee5)（2026-12-09）。各人负责范围、证据和下一步见 [成员任务与进度公示](docs/PROGRESS.md)。
+本仓库由独立源码快照持续开发，保留来源署名。本轮收尾基于 [`44309a2`](https://github.com/zmxcv294/yijianchengyi-demo/commit/44309a2e6a72a39fbc6cd0bf57dfb9cdd04c30fc)及工作分支修补（2026-12-09），实际被测文件摘要见 [收尾验证](docs/acceptance/hardening-20261209/README.md)。各人负责范围、证据和下一步见 [成员任务与进度公示](docs/PROGRESS.md)。
 
 演示入口：[公网演示](https://113.44.46.58/)。本轮仅核验 HTTPS 健康接口可达且报告 `mock`，未核实线上运行完整 SHA，也未切换新版；GitHub 最新代码与现网版本需分别确认。
 
@@ -18,7 +18,7 @@ Mock 指用本地规则和占位素材演示处理流程：文字按规则提取
 
 - PR #13–17 已合入：整套规划、事实确认、从确认计划批量建页、图片式 PPTX，以及真实规划 Provider 的服务接线已有实现。
 - 新建 `article_image` 计划未指定风格时，默认使用 `modern` / `article-image-modern-v2`；显式其他风格仍保留，已有计划不自动迁移。
-- 本轮针对规划、建页、Provider、社区与项目后端实跑 **64 通过、1 失败**。空正文测试的辅助函数仍期待旧状态，尚需对齐；本轮没有执行最新完整后端或网页回归。
+- 本次演示前收尾实跑 **后端完整475项、前端75项通过**。空正文测试已对齐并保留规划/建页两层拦截；下载会话过期缓存已修补。结果与范围见 [收尾验证](docs/acceptance/hardening-20261209/README.md)，本轮未重跑网页或真实模型。
 - **整套创作向导已接通**：首页或顶栏“多页演示”→输入资料/主题/页数→大纲与事实确认→批量生成→PPTX/PDF下载。本分支已完成实际浏览器与Mock后端闭环；真实模型及新版公网仍待复验，见 [向导说明](docs/WIZARD.md)。
 - 图片式 PPTX 每页是一张图片，文字不可在 PowerPoint/WPS 中分别编辑；修改内容需回网站重新生成。
 

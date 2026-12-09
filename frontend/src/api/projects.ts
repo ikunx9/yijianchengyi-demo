@@ -9,7 +9,7 @@
  * - 所有写操作都返回**完整项目详情**，所以每次操作后不需要再 GET 一次。
  * - 项目 revision 与页面(task) revision 是两套版本号，别混用。
  */
-import { request, ApiError } from './client'
+import { request, ApiError, invalidateSession } from './client'
 import type { Job, Task } from './types'
 import type { TaskView } from './extensions'
 
@@ -113,6 +113,7 @@ async function downloadProject(id: string, expectedRevision: number, title: stri
     throw new ApiError(0, 'NETWORK_ERROR', '下载连接中断，请检查网络后重试；项目已保留。')
   }
   if (!response.ok) {
+    if (response.status === 401) invalidateSession()
     const body = await response.json().catch(() => null) as
       { error?: { code?: string; message?: string; details?: Record<string, unknown> }; requestId?: string } | null
     throw new ApiError(
