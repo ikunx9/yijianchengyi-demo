@@ -1,8 +1,10 @@
-# 一键成艺 · 本地演示源码
+# 一键成艺 · 演示系统源码
 
 把活动文字、模板和图片整理成海报或公众号配图。前端使用 Vue 3、TypeScript 和 Vite，后端使用 FastAPI、SQLite、Pillow 与 Chromium 排版。
 
-这是 [zmxcv294/yijianchengyi-demo](https://github.com/zmxcv294/yijianchengyi-demo) 的独立源码快照。**公开 GitHub 仓库不等于应用已公网部署**；当前入口是自行启动后的本机服务。
+本仓库由独立源码快照持续开发，保留来源署名。最近核验的业务基线为 [`ba39d13`](https://github.com/zmxcv294/yijianchengyi-demo/commit/ba39d13c989d9720d3edcd178699de7e7400dee5)（2026-12-09）。各人负责范围、证据和下一步见 [成员任务与进度公示](docs/PROGRESS.md)。
+
+演示入口：[公网演示](https://113.44.46.58/)。本轮仅核验 HTTPS 健康接口可达且报告 `mock`，未核实线上运行完整 SHA，也未切换新版；GitHub 最新代码与现网版本需分别确认。
 
 ## 默认 Mock，哪些是真实实现
 
@@ -10,9 +12,17 @@ Mock 指用本地规则和占位素材演示处理流程：文字按规则提取
 
 数据库保存、账号密码散列、图片解码与裁剪、事实确认、任务队列、服务端排版以及 PNG/JPG/PDF 文件下载均为实际实现。系统提供海报、公众号配图两类共 **12 个当前版本模板**，每类包含六种风格；文件中同时保留旧模板版本。
 
-完整功能和限制见 [功能说明](docs/FEATURES.md)。 [模板社区待确认原型](docs/community-proposal/README.md) 可下载后离线试用。
+完整功能和限制见 [功能说明](docs/FEATURES.md)。[模板社区历史需求原型](docs/community-proposal/README.md)保留早期离线讨论，与已合入的真实社区分别说明。
 
-2026-11-20 已同步最新本地修补：预览加载失败后重新生成可恢复显示；异常接口响应使用中文提示；草稿明确区分浏览器暂存与服务端保存，并显示暂存不可用状态。
+## 2026-12-09 当前进展
+
+- PR #13–17 已合入：整套规划、事实确认、从确认计划批量建页、图片式 PPTX，以及真实规划 Provider 的服务接线已有实现。
+- 新建 `article_image` 计划未指定风格时，默认使用 `modern` / `article-image-modern-v2`；显式其他风格仍保留，已有计划不自动迁移。
+- 本轮针对规划、建页、Provider、社区与项目后端实跑 **64 通过、1 失败**。空正文测试的辅助函数仍期待旧状态，尚需对齐；本轮没有执行最新完整后端或网页回归。
+- **网页整套 PPT 向导与 PPTX 下载入口尚未接通。** 现有手动多页项目与新后端 API 分开使用；真实 HTTP 全链路仍待连接实际模型复验。
+- 图片式 PPTX 每页是一张图片，文字不可在 PowerPoint/WPS 中分别编辑；修改内容需回网站重新生成。
+
+详见 [功能边界](docs/FEATURES.md)、[规划服务](docs/PLAN.md)、[建页与导出](docs/DECK.md) 和 [本轮证据](docs/acceptance/status-20261209-ba39d13/README.md)。
 
 ## Windows 快速启动
 
@@ -46,10 +56,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start_demo.ps1 -SkipInstall
 
 ## 测试与文档
 
-2026-11-20 的 npm 审计仍报告 **19 项依赖告警**（16 项中等、1 项高、2 项严重），生产依赖审计为 0 项；当前保留源锁文件，尚未升级依赖。详情见 [验证记录](docs/VALIDATION.md)。
+最新核验与历史结果分列于 [验证记录](docs/VALIDATION.md)。2026-11-20 的依赖审计属于历史记录，本轮没有重新执行 npm 审计、前端构建或浏览器验收。默认启动脚本显式使用 Mock；真实服务配置与实际推理需另行复验。
 
-本次同步在公开源码目录实际执行：前端 **21 项**、浏览器 E2E **6 项**通过，ESLint、类型检查与构建通过。后端未变，**343 项**通过是 2026-11-17 的历史验证，本轮未重复运行。实际结果见 [验证记录](docs/VALIDATION.md)。请按 [开发与测试](docs/DEVELOPMENT.md) 在自己的环境复现；本快照保留业务测试，不包含原项目的成员台账或内部验收流程。
-
+- [成员任务与进度公示](docs/PROGRESS.md)
 - [功能与原需求剩余差距](docs/FEATURES.md)
 - [开发、测试与故障排查](docs/DEVELOPMENT.md)
 - [API 说明](docs/API.md)

@@ -1,0 +1,29 @@
+{
+  "testedCommit": "ba39d13c989d9720d3edcd178699de7e7400dee5",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_plans_v2.py",
+    "tests/test_deck_v2.py",
+    "tests/test_plan_provider.py",
+    "tests/test_community_backend.py",
+    "tests/test_projects_v2.py"
+  ],
+  "exitCode": 1,
+  "tests": 65,
+  "passed": 64,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "secondsMeasuredByRunner": 13.541,
+  "failedCases": [
+    "tests.test_deck_v2::test_empty_content_page_is_rejected_without_creating_anything"
+  ],
+  "environment": "Windows CPython3.12; existing locked environment plus isolated3new Windows wheels through process PYTHONPATH; no frozen install claim",
+  "scope": "Mock or injected fake Provider; not a live model, browser or deployment test",
+  "rawOutputSha256BeforePathRedaction": "eb0c78b5ffd7ba28587fd94b71b53b7968e5e5ef5807c15ad2f092cf05511848",
+  "publicOutputNormalization": "Only absolute interpreter/site-packages and isolated workspace paths redacted; test results retained."
+}

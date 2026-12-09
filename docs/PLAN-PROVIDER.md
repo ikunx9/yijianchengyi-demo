@@ -4,7 +4,7 @@
 
 `await RealPlanProvider().generate(data, settings)` 接收服务端构造的 `rawText`、`scenario`、`style`、`pageCount`、`candidateTemplates` 和 `outline`，返回 `{plan, missing, questions}`。候选模板提供 `id`、`scenario`、`style`、`titleMaxChars`、`bodyMaxChars`；客户端不能指定候选。
 
-Provider 不修改数据库。规划服务须在事务外调用，写回前复查 revision，并持久化缺失信息；对接依赖角色 F 的 PR #14。当前分支尚未接入真实规划服务，不代表整套业务已完成。
+Provider 不修改数据库。PR #17 已将其接入规划服务：事务外异步调用、返回后复查 revision、保存结果及 `analysisMode=real`。新建横版计划未指定风格时使用 modern v2；显式其他风格和旧计划按现有数据处理。当前接线测试使用注入的假Provider，实际模型HTTP、网页及服务器联调仍待复验，见 [当前核验](acceptance/status-20261209-ba39d13/README.md)。
 
 单次请求返回结构化 JSON，后端检查页数、顺序、同一候选模板、类型、容量、原文事实和大纲。为降低编造风险，每页正文片段必须可在原文逐字定位；无法定位时拒绝，不自动截断。此规则较保守，可能拒绝合理润色；标题及无法可靠识别的事实仍需人工确认。
 

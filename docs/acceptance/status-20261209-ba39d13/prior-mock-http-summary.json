@@ -1,0 +1,64 @@
+{
+  "expectMode": "mock",
+  "passed": true,
+  "scope": "整套HTTP链路和图片式PPTX结构检查；不含网页交互、视觉验收或真实模型等价证明",
+  "health": {
+    "status": "ok",
+    "mode": "mock",
+    "version": "0.1.0"
+  },
+  "idempotencyVerified": true,
+  "projectSummary": {
+    "total": 6,
+    "fresh": 6,
+    "rendering": 0,
+    "failed": 0,
+    "needsConfirmation": 0,
+    "exportable": true
+  },
+  "pptxChecks": {
+    "slides": 6,
+    "pictures": 6,
+    "aspectRatio": "16:9",
+    "widthEmu": 11430000,
+    "heightEmu": 6429375,
+    "images": [
+      {
+        "path": "ppt/media/image1.png",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "path": "ppt/media/image2.png",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "path": "ppt/media/image3.png",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "path": "ppt/media/image4.png",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "path": "ppt/media/image5.png",
+        "width": 1200,
+        "height": 675
+      },
+      {
+        "path": "ppt/media/image6.png",
+        "width": 1200,
+        "height": 675
+      }
+    ]
+  },
+  "pptxBytes": 156151,
+  "pptxSha256": "686f2657a641633e967a362133603dd0fdac4586e432a72582280e021e115ddc",
+  "elapsedSeconds": 30.148,
+  "scopeNote": "Mock通过只证明Mock整套API；不等于真实规划或网页通过。真实模式503保留为失败。",
+  "testedCommit": "3f9673aba500d9021ee1ee24aa4a99c2b25482a0",
+  "note": "Summary of prior real HTTP execution with synthetic Mock inputs; IDs and per-poll request list omitted. Not rerun against ba39d13."
+}
