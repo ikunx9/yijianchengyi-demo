@@ -134,6 +134,7 @@ watch(projectId, id => { if (id) void load(id) }, { immediate: true })
     <div class="project-head">
       <div>
         <RouterLink to="/history" class="back-link"><AppIcon name="back" :size="16" />返回我的作品</RouterLink>
+        <RouterLink v-if="project?.source" class="back-link" :to="{ name: 'WizardDetail', params: { planId: project.source.planId }, query: { project: project.id } }">返回整套创作<AppIcon name="arrow" :size="16" /></RouterLink>
         <h1>{{ project?.title || '多页项目' }}<span v-if="project" class="project-badge">{{ scenarioLabel }}</span></h1>
         <p class="muted">
           <template v-if="project">{{ project.pages.length }} / {{ MAX_PAGES }} 页 · 已生成 {{ project.summary.fresh }} 页 · {{ busy ? '正在保存结构…' : '结构已保存' }}</template>

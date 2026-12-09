@@ -1,0 +1,40 @@
+{
+  "baseCommit": "95f60fe00bc507cf304de8e3bf95196ff68d1e9c",
+  "checks": [
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "seconds": 2.693
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "seconds": 1.694
+    },
+    {
+      "name": "build",
+      "exitCode": 0,
+      "seconds": 3.941
+    },
+    {
+      "name": "entry",
+      "exitCode": 0,
+      "seconds": 4.121
+    },
+    {
+      "name": "ruff",
+      "exitCode": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "name": "browser-pytest",
+      "exitCode": 0,
+      "passed": 1,
+      "seconds": 25.73
+    }
+  ],
+  "notes": [
+    "69 frontend tests passed; backend entry32 passed with1existing warning",
+    "Browser pytest1 passed in25.73s; actual backend and browser Mock; no real model/public deployment claim"
+  ]
+}

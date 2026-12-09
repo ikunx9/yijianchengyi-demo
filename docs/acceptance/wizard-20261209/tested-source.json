@@ -1,0 +1,19 @@
+{
+  "baseCommit": "95f60fe00bc507cf304de8e3bf95196ff68d1e9c",
+  "normalization": "UTF8 text LF",
+  "files": {
+    "frontend/src/App.vue": "e87ef94189f8ad563cd9400177a8464a2438c676707faf8f770414e43f397df0",
+    "frontend/src/pages/HomePage.vue": "cac14f602ef223fef60483cad3f1fc28bcdfb4ba747ed517cc9ceae35491eb99",
+    "frontend/src/router/index.ts": "ade6f577eaa5be96f750c5145da89a6251b624b6a6076165e05eec368b74822a",
+    "frontend/src/api/plans.ts": "c8738968e3462518bb342f1c0050000548cd8d6cf716ace661a69ee16fb21e79",
+    "frontend/src/api/projects.ts": "1716cd28762fe8fbbab0c533dd8e24d986359346681c4fffe7cc1d2243fa40c0",
+    "frontend/src/composables/useWizard.ts": "419ffe621c33ea6b1324e5bfde0312652665adb399f564f4203852096d7b7db5",
+    "frontend/src/pages/WizardPage.vue": "15224a0ce43587a61f0f828b4adca1fb940ca3b1a7ee12d963dc7d1be29989ca",
+    "frontend/src/pages/ProjectPage.vue": "b3c6846b5a381e9abe4b503bdeb09e155a79f7edfa9240f3a574ceee8c7710bd",
+    "frontend/tests/home.spec.ts": "bde537e4b56165d04c52360f4bc918f32cb8a6286c277ad48e6b9a2795c6685a",
+    "frontend/tests/plans-api.spec.ts": "8eb0bd5745d5de4c01ce98b4487cf2dead8c4139b5a0aa0b72e1b9195a4b7b38",
+    "frontend/tests/wizard-state.spec.ts": "edd5f20681316e1dc2db27fe7f6f7c6fce27703ed30d1f6f1037e08ccb4aa246",
+    "backend/tests/test_frontend_routes.py": "9d0dbb07f29a246ba70a677b3fb23c12b945129da897306d5ffe0679cb144344",
+    "tests/e2e/test_wizard_browser.py": "5c83e86390b869e61a3aaede366ae2be5876ce20bad3813d4c8cbe66e8243eb4"
+  }
+}
