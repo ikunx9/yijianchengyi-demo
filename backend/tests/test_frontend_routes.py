@@ -10,10 +10,13 @@ from app.config import Settings
 
 PROJECT_ID = "70e28428-0f0b-4d55-bcf5-15bd66ce36a6"
 TASK_ID = "c6bc4c96-39a5-4d37-9f15-0fdc5925c185"
+PLAN_ID = "cedc1cde-d236-411c-b6cd-df99e1fb9cde"
 DEEP_LINKS = [
     "/notifications",
     f"/projects/{PROJECT_ID}",
     f"/projects/{PROJECT_ID}/pages/{TASK_ID}",
+    "/wizard",
+    f"/wizard/{PLAN_ID}",
 ]
 FRONTEND_ROUTES = [
     "/",
@@ -103,6 +106,36 @@ def test_valid_project_and_page_links_survive_direct_requests_and_refresh(fronte
         assert "项目入口回归" not in response.text
 
 
+def test_valid_wizard_plan_link_survives_direct_requests_refresh_and_session_change(frontend_client):
+    client, _ = frontend_client
+    assert client.post("/api/session").status_code == 200
+    response = client.post("/api/v2/plans", json={
+        "rawText": "标题：向导入口隐私测试。正文：此内容只属于创建计划的测试会话。",
+        "scenario": "poster", "style": "fresh", "pageCount": 6,
+    })
+    assert response.status_code == 201, response.text
+    plan = response.json()
+    api_path = f"/api/v2/plans/{plan['id']}"
+    frontend_path = f"/wizard/{plan['id']}"
+    assert client.get(api_path).status_code == 200
+    for _ in range(2):
+        response = client.get(frontend_path, params={"source": "shared-link"})
+        assert response.status_code == 200, response.text
+        assert response.headers["content-type"].startswith("text/html")
+        assert response.text == INDEX_HTML
+
+    # A generic SPA shell is public; it does not carry the plan or bypass API ownership.
+    client.cookies.clear()
+    assert client.post("/api/session").status_code == 200
+    response = client.get(api_path)
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+    response = client.get(frontend_path)
+    assert response.status_code == 200
+    assert response.text == INDEX_HTML
+    assert "向导入口隐私测试" not in response.text
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -112,6 +145,9 @@ def test_valid_project_and_page_links_survive_direct_requests_and_refresh(fronte
         "/assets/missing.js",
         "/assets/missing.css",
         f"/projects/{PROJECT_ID}/unknown",
+        f"/wizard/{PLAN_ID}/unknown",
+        "/wizard/missing.js",
+        "/api/v2/wizard/missing",
     ],
 )
 def test_missing_api_files_and_unknown_routes_remain_json_404(frontend_client, path):
@@ -152,8 +188,10 @@ def test_missing_build_keeps_an_explicit_json_error(frontend_client, path):
 def test_frontend_routes_are_read_only_and_not_api_schema_entries(frontend_client):
     client, _ = frontend_client
     assert client.post(f"/projects/{uuid4()}").status_code == 405
+    assert client.post(f"/wizard/{uuid4()}").status_code == 405
     assert all(client.head(path).status_code == 405 for path in DEEP_LINKS)
     paths = client.get("/api/openapi.json").json()["paths"]
     assert "/api/v2/projects" in paths
     assert not any(path in paths for path in FRONTEND_ROUTES)
     assert not any(path.startswith("/projects/") for path in paths)
+    assert not any(path.startswith("/wizard") for path in paths)

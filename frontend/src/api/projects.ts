@@ -44,6 +44,8 @@ export interface Project {
   scenario: Scenario
   title: string
   revision: number
+  /** 手动项目为 null；整套项目绑定服务端确认过的计划版本。 */
+  source: { planId: string; planRevision: number; analysisMode: 'mock' | 'real' } | null
   createdAt: string
   updatedAt: string
   pages: ProjectPage[]
@@ -71,6 +73,12 @@ export interface RenderResult {
   failed: { taskId: string; code: string; message: string }[]
 }
 
+export interface FromPlanResult {
+  created: boolean
+  project: Project
+  render: RenderResult
+}
+
 /** status 的精简页。⚠️ 主键叫 id，不叫 taskId（与 render 不一致）。 */
 export interface ProjectStatusPage {
   id: string
@@ -95,6 +103,36 @@ export interface ProjectStatus {
 const base = (id: string) => `/api/v2/projects/${encodeURIComponent(id)}`
 const json = (body: unknown, method = 'POST') => ({ method, body: JSON.stringify(body) })
 
+/** PDF 和 PPTX 共用下载与错误恢复；PDF 保持原有 URL 和返回结构。 */
+async function downloadProject(id: string, expectedRevision: number, title: string, format: 'pdf' | 'pptx') {
+  let response: Response
+  const query = `expectedRevision=${expectedRevision}${format === 'pptx' ? '&format=pptx' : ''}`
+  try {
+    response = await fetch(`${base(id)}/export?${query}`, { credentials: 'same-origin' })
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', '下载连接中断，请检查网络后重试；项目已保留。')
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as
+      { error?: { code?: string; message?: string; details?: Record<string, unknown> }; requestId?: string } | null
+    throw new ApiError(
+      response.status,
+      body?.error?.code || 'EXPORT_FAILED',
+      body?.error?.message || '导出未能完成，请重试。',
+      body?.error?.details,
+      body?.requestId,
+    )
+  }
+  const pages = Number(response.headers.get('X-Export-Pages') || 0)
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${title.replace(/[\\/:*?"<>|]/g, '').slice(0, 60) || '多页作品'}${pages ? `-${pages}页` : ''}.${format}`
+  link.click()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return { pages }
+}
+
 export const projects = {
   // GET /api/v2/projects —— 最多 50 条，按 updated_at 倒序（只有结构变化才更新 updated_at）
   list: () => request<{ items: ProjectListItem[] }>('/api/v2/projects'),
@@ -102,6 +140,10 @@ export const projects = {
   // POST /api/v2/projects —— 201，返回 pages: [] 的完整项目；title 1..80，scenario 枚举
   create: (scenario: Scenario, title: string) =>
     request<Project>('/api/v2/projects', json({ scenario, title })),
+
+  /** 相同 planId + 确认版本在后端幂等；网络中断后用户可显式重试同一请求体。 */
+  fromPlan: (planId: string, expectedRevision: number) =>
+    request<FromPlanResult>('/api/v2/projects/from-plan', json({ planId, expectedRevision })),
 
   detail: (id: string) => request<Project>(base(id)),
 
@@ -164,35 +206,12 @@ export const projects = {
    * 409 EMPTY_PROJECT / 409 PREVIEW_STALE(details.taskIds) /
    * 409 PROJECT_REVISION_CONFLICT(details.currentRevision) / 503 RENDER_FAILED。
    */
-  async exportPdf(id: string, expectedRevision: number, title: string) {
-    let response: Response
-    try {
-      response = await fetch(`${base(id)}/export?expectedRevision=${expectedRevision}`, {
-        credentials: 'same-origin',
-      })
-    } catch {
-      throw new ApiError(0, 'NETWORK_ERROR', '下载连接中断，请检查网络后重试；项目已保留。')
-    }
-    if (!response.ok) {
-      const body = await response.json().catch(() => null) as
-        { error?: { code?: string; message?: string; details?: Record<string, unknown> }; requestId?: string } | null
-      throw new ApiError(
-        response.status,
-        body?.error?.code || 'EXPORT_FAILED',
-        body?.error?.message || '导出未能完成，请重试。',
-        body?.error?.details,
-        body?.requestId,
-      )
-    }
-    const pages = Number(response.headers.get('X-Export-Pages') || 0)
-    const url = URL.createObjectURL(await response.blob())
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${title.replace(/[\\/:*?"<>|]/g, '').slice(0, 60) || '多页作品'}${pages ? `-${pages}页` : ''}.pdf`
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    return { pages }
-  },
+  exportPdf: (id: string, expectedRevision: number, title: string) =>
+    downloadProject(id, expectedRevision, title, 'pdf'),
+
+  /** 图片式 PPTX，每页一张预览图；不能在 PowerPoint/WPS 中逐对象编辑。 */
+  exportPptx: (id: string, expectedRevision: number, title: string) =>
+    downloadProject(id, expectedRevision, title, 'pptx'),
 }
 
 // ---------------------------------------------------------------- 纯函数助手

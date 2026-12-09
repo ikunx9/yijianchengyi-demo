@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import HomePage from '../src/pages/HomePage.vue'
 import { api } from '../src/api/client'
 vi.mock('../src/api/client', () => ({
@@ -29,5 +29,28 @@ describe('home dashboard', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('第一份作品，等你开始')
     expect(wrapper.findAll('.work-card')).toHaveLength(0)
+  })
+  it('separates single-page, deck and community entry points with the image-PPTX limitation', async () => {
+    const wrapper = mount(HomePage, { global: { stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    const cards = wrapper.findAll('.creation-card')
+    expect(cards).toHaveLength(3)
+    const destinations = wrapper.findAllComponents(RouterLinkStub)
+      .filter(link => link.classes().includes('creation-card'))
+      .map(link => link.props('to'))
+    expect(destinations).toEqual(['/create', '/wizard', '/community'])
+    expect(wrapper.find('.creation-deck').text()).toContain('整套创作')
+    expect(wrapper.find('.creation-deck').text()).toContain('PPTX 每页是一张图片')
+    expect(wrapper.text()).toContain('Mock 模式按标签提取文字')
+  })
+  it('resolves new and resumable wizard URLs without replacing existing creation routes', async () => {
+    const { default: router } = await import('../src/router')
+    expect(router.resolve('/wizard').name).toBe('Wizard')
+    const resumed = router.resolve('/wizard/plan-123')
+    expect(resumed.name).toBe('WizardDetail')
+    expect(resumed.params.planId).toBe('plan-123')
+    expect(router.resolve('/create/task-123').name).toBe('Create')
+    expect(router.resolve('/projects/project-123/pages/task-123').name).toBe('ProjectPageEditor')
+    expect(router.resolve('/community').name).toBe('Community')
   })
 })

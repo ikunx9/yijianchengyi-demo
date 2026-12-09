@@ -14,6 +14,16 @@ const router = createRouter({
       component: () => import('../pages/CreatePage.vue')
     },
     {
+      path: '/wizard',
+      name: 'Wizard',
+      component: () => import('../pages/WizardPage.vue')
+    },
+    {
+      path: '/wizard/:planId',
+      name: 'WizardDetail',
+      component: () => import('../pages/WizardPage.vue')
+    },
+    {
       path: '/projects/:projectId',
       name: 'Project',
       component: () => import('../pages/ProjectPage.vue')
